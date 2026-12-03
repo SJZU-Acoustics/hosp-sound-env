@@ -1,0 +1,10 @@
+obs_id,respondents,measure_text,digits,show_plus,value_text
+05561/effect_outcomes/eff_acoustic_score_patient,Patients,"Satisfaction with the acoustic environment, seven-point scale from −3 to +3",1,True,
+05561/effect_outcomes/eff_acoustic_score_staff,Staff,"Satisfaction with the acoustic environment, seven-point scale from −3 to +3",1,True,
+05561/effect_outcomes/eff_acoustic_score_visitor,Visitors,"Satisfaction with the acoustic environment, seven-point scale from −3 to +3",1,False,
+09063/effect_outcomes/event-score-1,Lobby visitors and their companions,Rated noisiness of conversations,2,False,
+09063/effect_outcomes/event-score-5,Lobby visitors and their companions,Rated noisiness of broadcasts,2,False,
+10102/effect_outcomes/10102-NAS-extremely-high,"Nurses, physicians and patients",Respondents rating noise annoyance as extremely high on the Noise Annoyance Scale (%),0,False,
+06483/effect_outcomes/effect-team-comms,Operating-room team members,"Team communication, ten-point item, with wireless headsets minus without",1,True,
+05758/effect_outcomes/05758-noise-disruption,Adult surgical intensive care patients,"Disruptiveness of noise last night, Freedman Sleep Questionnaire, 1 to 10",0,False,Box plots by delirium status
+06483/effect_outcomes/effect_outcomes#1,Operating-room team members,"Freedom from noise distraction, ten-point item, with wireless headsets minus without",1,True,

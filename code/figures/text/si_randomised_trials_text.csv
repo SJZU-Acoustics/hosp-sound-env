@@ -1,0 +1,10 @@
+study_id,order,setting,participants_check,intervention,acts_on,room_level
+R123,1,cardiac surgical intensive care unit,45,"Earplugs and eye masks with relaxing music, worn by patients at night",patient,69.8 against 69.6 dB(A)
+R158,2,adult intensive care unit,51,Earplugs and an eye mask worn by patients at night,patient,55 against 56 dB
+R166,3,"intensive care unit, after cardiac surgery",40,Earplugs worn by patients at night,patient,Not compared between arms
+R568,4,"operating room, laparoscopic surgery",90,Noise-cancelling headphones worn by patients during surgery,patient,67.2 against 67.5 dB(A)
+R643,5,"operating rooms of four hospitals, major abdominal surgery",302,Noise-isolating headphones worn by patients under general anaesthesia,patient,63.9 against 64.5 dB(A)
+R216,6,"operating room, robot-assisted prostatectomy",32,Headset communication system for the operating team,room,3.6 dB lower
+R132,7,"intensive care unit, two nights per patient in random order",17,"Quiet night routine with lowered alarm volume, no conversation in patient rooms and fewer procedures; earplugs and eye masks offered",room,46.9 against 47.6 dB(A)
+R646,8,"surgical ward, after perianal abscess surgery",162,"Sound-absorbing and insulating room modification, alarm volume control, quiet-ward rules, music and earplugs",room,34.1 against 43.7 dB(A) at night
+R619,9,coronary intensive care unit,44,"Nursing care timed to the patient's circadian rhythm, with earplugs and eye masks",care programme,Measured at one position for the whole unit

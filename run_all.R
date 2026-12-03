@@ -1,37 +1,47 @@
 #!/usr/bin/env Rscript
 # =============================================================================
-# run_all.R -- one-command reproduction of every figure, table and reported
-# number in the manuscript and its Supplementary Information.
+# run_all.R -- reproduce the figures, tables and reported numbers of the article
+# and its Supplementary Information.
 #
-#   Rscript run_all.R                         (run from the repository root)
-#   Rscript run_all.R 2>&1 | tee output/run_log.txt   (also save the numbers)
+#   Rscript run_all.R                (run from the repository root)
 #
-# Pipeline:  data/<Mendeley .xlsx>  ->  output/figures/  +  output/tables/
-# Everything the manuscript cites is written under output/. The intermediate/
-# folder holds regenerated analysis tables and is safe to delete.
+# Pipeline:  data/<workbook>.xlsx  ->  intermediate/  ->  output/
+#   1. load_data.R writes the sheets of the workbook to intermediate/data/;
+#   2. the analysis modules write their results to intermediate/;
+#   3. the display scripts write the figures to output/figures/, the table
+#      bodies to output/tables/ and the data behind each panel and table to
+#      output/source-data/.
+# Each script runs in its own R session. intermediate/ and output/ are created
+# afresh on every run.
 # =============================================================================
 t0 <- Sys.time()
 if (!dir.exists("code/analysis"))
   stop("Run from the repository root:  Rscript run_all.R")
 
-# fresh run, so only the manuscript's items remain in output/
 unlink("output", recursive = TRUE)
 unlink("intermediate", recursive = TRUE)
-dir.create("output/figures", recursive = TRUE, showWarnings = FALSE)
-dir.create("output/tables",  recursive = TRUE, showWarnings = FALSE)
+for (d in c("output/figures", "output/tables", "output/source-data", "intermediate/logs"))
+  dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
-message("== 1/3  Load Mendeley workbook ==")
-source("load_data.R")
+rscript <- file.path(R.home("bin"), "Rscript")
+run <- function(script) {
+  log <- file.path("intermediate/logs", sub("\\.R$", ".log", basename(script)))
+  status <- system2(rscript, shQuote(script), stdout = log, stderr = log)
+  message(sprintf("  %-4s %s", if (status == 0) "ok" else "FAIL", script))
+  if (status != 0) stop("Script failed; see ", log, call. = FALSE)
+}
 
-message("\n== 2/3  Analysis modules (console output = the reported numbers) ==")
-mods <- sort(list.files("code/analysis", pattern = "\\.R$", full.names = TRUE))
-for (m in mods) { message("\n---- ", basename(m), " ----"); source(m) }
+message("== 1/3  Read the workbook ==")
+run("load_data.R")
 
-message("\n== 3/3  Manuscript figures & tables ==")
-figs <- c("fig1_landscape.R", "fig2_state.R", "fig3_consequence.R",
-          "fig4_response.R", "fig5_sources.R", "tab1_unit_league.R",
-          "si_flow.R", "si_corpus_table.R", "si_tables.R")
-for (f in figs) { message("---- ", f, " ----"); source(file.path("code/figures", f)) }
+message("== 2/3  Analysis modules ==")
+for (m in sort(list.files("code/analysis", pattern = "\\.R$", full.names = TRUE))) run(m)
 
-message(sprintf("\n== Done in %.0f s.  Outputs: output/figures/  output/tables/ ==",
+message("== 3/3  Figures and tables ==")
+for (f in c("fig1a_geography.R", "fig1_landscape.R", "fig2_state.R", "fig3_consequence.R",
+            "fig4_response.R", "fig5_sources.R", "tab1_unit_league.R",
+            "si_flow.R", "si_corpus_table.R", "si_tables.R"))
+  run(file.path("code/figures", f))
+
+message(sprintf("== Done in %.0f s. Results are in output/ ==",
                 as.numeric(difftime(Sys.time(), t0, units = "secs"))))

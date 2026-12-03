@@ -1,62 +1,23 @@
-# =====================================================================
-# Shared style + utilities for project 13 (hospital noise) exploration
-# Self-contained: reads only from 13-医护综述/data, writes to exploration/
-# Follows knowledge/Academic_plot_style.md (A4 publication conventions)
-# =====================================================================
-suppressMessages({
-  library(tidyverse)
-})
+# =============================================================================
+# helpers.R -- paths, pooling and effect-size functions shared by the analysis
+# modules. Every module reads the data tables from intermediate/data/ (written
+# by load_data.R) and writes its results as CSV files to intermediate/.
+# =============================================================================
+suppressMessages(library(tidyverse))
 
-# ---- Paths (scripts are run with cwd = project root 13-医护综述) ----
-DATA_CLEAN <- "intermediate/data"   # CSVs written by load_data.R from the Mendeley workbook
-OUT_DIR    <- "intermediate"        # analysis outputs, consumed by code/figures/
-dir.create(DATA_CLEAN, showWarnings = FALSE, recursive = TRUE)
+DATA_CLEAN <- "intermediate/data"
+OUT_DIR    <- "intermediate"
 dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
 
-# ---- Figure width constants (mm) ----
-WIDTH_MM <- c(single_column = 85, double_column = 178)
-mm2in <- function(mm) unname(mm) / 25.4
-
-# ---- Okabe-Ito categorical palette ----
-okabe_ito <- c("#0072B2", "#E69F00", "#009E73", "#D55E00",
-               "#56B4E9", "#CC79A7", "#F0E442", "#999999")
-
-# ---- Reusable publication theme (left/bottom spines, no grid) ----
-theme_pub <- function(base_size = 9, axis_title_size = 10) {
-  theme_classic(base_size = base_size, base_family = "Helvetica") %+replace%
-    theme(
-      axis.line         = element_line(colour = "black", linewidth = 0.4),
-      axis.ticks        = element_line(colour = "black", linewidth = 0.4),
-      axis.ticks.length = unit(0.10, "cm"),
-      axis.title        = element_text(size = axis_title_size),
-      axis.text         = element_text(size = base_size, colour = "black"),
-      legend.text       = element_text(size = base_size),
-      legend.title      = element_blank(),
-      legend.background = element_blank(),
-      legend.key        = element_blank(),
-      panel.grid        = element_blank(),
-      plot.title        = element_blank(),
-      strip.background  = element_blank(),
-      strip.text        = element_text(size = base_size, colour = "black"),
-      plot.background   = element_rect(fill = "white", colour = NA),
-      panel.background  = element_rect(fill = "white", colour = NA)
-    )
+pct <- function(x, d = 1) sprintf(paste0("%.", d, "f%%"), 100 * x)
+write_out <- function(df, name) {
+  readr::write_csv(df, file.path(OUT_DIR, paste0(name, ".csv")))
+  invisible(df)
 }
 
-# ---- Save helper: PNG, 600 dpi, opaque (Academic_plot_style rule 7) ----
-save_fig <- function(plot, name, width_mode = "double_column",
-                     w_in = NULL, h_in = NULL) {
-  w <- if (is.null(w_in)) mm2in(WIDTH_MM[[width_mode]]) else w_in
-  h <- if (is.null(h_in)) w else h_in
-  ggsave(file.path(OUT_DIR, paste0(name, ".png")), plot,
-         width = w, height = h, dpi = 600, bg = "white")
-  invisible(file.path(OUT_DIR, paste0(name, ".png")))
-}
-
-# ---- Independent DerSimonian-Laird random-effects pooling --------------
-# Closed-form, written from scratch (independent of legacy Python and of
-# metafor) so headline numbers can be triple-checked. Inputs: effect yi,
-# variance vi. Returns pooled estimate, 95% CI, 95% PI, tau^2, I^2, Q.
+# ---- DerSimonian-Laird random-effects pool ------------------------------------
+# Inputs: estimates yi and their variances vi. Returns the pooled estimate with
+# its 95% confidence and prediction intervals, tau^2, I^2 and Q.
 dl_pool <- function(yi, vi) {
   ok <- is.finite(yi) & is.finite(vi) & vi > 0
   yi <- yi[ok]; vi <- vi[ok]; k <- length(yi)
@@ -79,10 +40,61 @@ dl_pool <- function(yi, vi) {
   )
 }
 
-# ---- small helpers ----
-pct <- function(x, d = 1) sprintf(paste0("%.", d, "f%%"), 100 * x)
-write_out <- function(df, name) {
-  readr::write_csv(df, file.path(OUT_DIR, paste0(name, ".csv")))
-  invisible(df)
+# ---- which printed levels count ---------------------------------------------------
+# Absolute levels use laeq_db_flag: "exact" is a printed value that the report
+# identifies as an A-weighted equivalent continuous level. A comparison of two
+# values within one report uses laeq_contrast_flag, where any printed central
+# level counts, because both sides carry the same metric.
+contrast_flag <- function(df) df$laeq_contrast_flag
+
+# ---- correlation equivalent of one result -----------------------------------------
+# r is signed by the coded direction (sgn: 1, -1 or 0). A reported correlation
+# keeps its size and takes the coded sign. Otherwise r comes from the two-sided
+# p value and the sample size; a p value given as an upper bound is used at the
+# bound, and p values below 0.0001 are set to 0.0001. A result reported only as
+# not significant, or as no difference, enters as r = 0. A significant result
+# whose direction is not coded, and a result without a test, are left out
+# (r is NA) and named in status.
+signed_r_equiv <- function(p, op, n, sgn, no_difference, corr = rep(NA_real_, length(p))) {
+  df <- pmax(n - 2, 1); tt <- qt(1 - pmax(p, 1e-4) / 2, df); rp <- sqrt(tt^2 / (tt^2 + df))
+  bound <- op %in% c(">", "≥")
+  status <- dplyr::case_when(
+    is.finite(corr) & sgn != 0                          ~ "reported_r",
+    is.finite(p) & !bound & sgn != 0                    ~ "signed_from_p",
+    is.finite(p) & !bound & sgn == 0 & p < 0.05         ~ "significant_direction_not_coded",
+    is.finite(p) & !bound                               ~ "null",
+    bound                                               ~ "null",
+    no_difference                                       ~ "null",
+    TRUE                                                ~ "no_test_reported")
+  r <- dplyr::case_when(status == "reported_r" ~ sgn * abs(corr), status == "signed_from_p" ~ sgn * rp,
+                        status == "null" ~ 0, TRUE ~ NA_real_)
+  tibble::tibble(status = status, r_equiv = pmax(pmin(r, 0.99), -0.99))
 }
-cat("[_style.R] loaded OK\n")
+
+# ---- associations between noise and outcomes, one population -----------------------
+# Results that relate a difference in noise to a difference in an outcome, with
+# at least five participants. Positive r: worse outcome with more noise.
+coded_association_effects <- function(eff, who) {
+  x <- eff %>% dplyr::filter(assoc_relation == "noise_outcome", population_norm == who) %>%
+    dplyr::mutate(et = stringr::str_to_lower(tidyr::replace_na(effect_type, "")), v = suppressWarnings(as.numeric(effect_value)),
+                  n = suppressWarnings(as.numeric(n_sample_num)), p = suppressWarnings(as.numeric(p_value)),
+                  op = tidyr::replace_na(p_operator, ""), oc = stringr::str_to_lower(tidyr::replace_na(outcome_category_norm, "unknown")),
+                  design = stringr::str_to_lower(tidyr::replace_na(study_design_norm, "")), design = ifelse(design == "", "unspecified", design),
+                  sgn = dplyr::case_when(assoc_direction == "worse" ~ 1, assoc_direction == "better" ~ -1, TRUE ~ 0),
+                  dir = dplyr::recode(assoc_direction, worse = "adverse", better = "beneficial", no_difference = "null", .default = "unclear"),
+                  corr = ifelse(et %in% c("correlation", "pearson", "spearman", "r") & is.finite(v) & abs(v) < 1, v, NA_real_)) %>%
+    dplyr::filter(is.finite(n), n >= 5)
+  se <- signed_r_equiv(x$p, x$op, x$n, x$sgn, x$assoc_direction == "no_difference", x$corr)
+  dplyr::bind_cols(x, se) %>% dplyr::rename(src = status)
+}
+
+# ---- intervention category of each report -------------------------------------------
+# acoustic_treatment (built environment), behavioural_protocol (behaviour
+# alone), device_ppe (personal devices), multicomponent_bundle (combined
+# programmes) and unspecified; not_intervention marks reports whose phases are
+# not a noise-reducing intervention.
+intervention_families <- function() {
+  readr::read_csv(file.path(DATA_CLEAN, "study_master.csv"), show_col_types = FALSE) %>%
+    dplyr::filter(!is.na(intervention_family), intervention_family != "") %>%
+    dplyr::transmute(study_id, family = intervention_family)
+}

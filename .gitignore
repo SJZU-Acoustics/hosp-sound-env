@@ -2,8 +2,12 @@
 /intermediate/
 /output/
 
-# Input workbook — download from Mendeley Data (DOI 10.17632/yc7hrhn4hd.1)
+# Input workbook — download from Mendeley Data (DOI 10.17632/yc7hrhn4hd)
 /data/*.xlsx
+
+# Optional base map — see data/basemap/README.md
+/data/basemap/*
+!/data/basemap/README.md
 
 # Run logs
 *.log

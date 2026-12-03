@@ -1,13 +1,11 @@
 # =============================================================================
-# style.R  --  Shared publication-plot style for Project 13 (hospital sound
-# environments: global quantitative evidence synthesis, 405 studies).
-# Follows knowledge/Academic_plot_style.md: A4 journal, single/double column,
-# Helvetica 8-10 pt at print scale, left+bottom spines only, outward ticks,
-# no grid, Okabe-Ito palette, PNG @ 600 dpi, opaque white background.
-# In-plot text kept minimal (stats annotations + direct data labels only);
-# descriptive text lives in captions. Panels split out (no facet-strip titles).
-# All estimates are read from the post-audit exploration outputs (2026-06-12,
-# the only quotable source) -- this file never refits models.
+# plot_style.R -- Shared plot style, paths and label maps for the display items
+# (global synthesis of hospital sound environments, 686 reports).
+# A4 journal, single/double column, Helvetica 8-10 pt at print scale,
+# left+bottom spines only, outward ticks, no grid, Okabe-Ito palette,
+# PNG at 600 dpi, opaque white background. In-plot text is limited to
+# statistical annotations and direct data labels; descriptions are in captions.
+# Estimates are read from the analysis outputs; this file fits no model.
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -18,11 +16,12 @@ suppressPackageStartupMessages({
 })
 
 # ---- Paths -------------------------------------------------------------------
-FIG_DIR    <- "output/figures"      # final manuscript figures (PNG, 600 dpi)
-OUT_DIR    <- "output/tables"       # final manuscript table fragments (LaTeX/CSV)
-EXP_OUT    <- "intermediate"        # analysis outputs from code/analysis/
-DATA_CLEAN <- "intermediate/data"   # CSVs from load_data.R
-for (d in c(FIG_DIR, OUT_DIR)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
+FIG_DIR    <- "output/figures"
+OUT_DIR    <- "output/tables"
+SRC_DIR    <- "output/source-data"   # data behind each figure panel and table (CSV)
+EXP_OUT    <- "intermediate"         # results of the analysis modules
+DATA_CLEAN <- "intermediate/data"    # data tables read from the workbook
+for (d in c(FIG_DIR, OUT_DIR, SRC_DIR)) dir.create(d, showWarnings = FALSE, recursive = TRUE)
 eo <- function(f) read_csv(file.path(EXP_OUT, paste0(f, ".csv")), show_col_types = FALSE)
 
 # ---- Width constants (mm -> in) ----------------------------------------------
@@ -47,44 +46,42 @@ SEQ_HIGH <- "#0072B2"
 UNIT_LABELS <- c(
   patient_room  = "Patient room",   operating_room = "Operating room",
   icu           = "ICU",            nicu           = "NICU",
-  ed            = "Emergency dept", waiting_area   = "Waiting area",
-  corridor      = "Corridor",       incubator      = "Incubator",
-  transport     = "Transport",      outdoor        = "Outdoor",
-  other_space   = "Other space",    ward           = "Ward",
-  clinic        = "Clinic",         step_down_unit = "Step-down unit",
-  hospital_mixed = "Hospital-wide", unknown        = "Unclassified")
+  ed            = "Emergency department", waiting_area = "Waiting area",
+  corridor      = "Corridor",       pacu           = "PACU",
+  delivery_room = "Delivery room",  pharmacy       = "Pharmacy",
+  other_space   = "Other space",    ward           = "Ward nursing station",
+  clinic        = "Clinic",         step_down_unit = "Step-down unit")
 
-FAMILY_LABELS <- c(
-  physiological = "Physiological", psychological = "Psychological",
-  behavioural   = "Behavioural",   clinical      = "Clinical",
-  environmental_acoustic = "Environmental-acoustic",
-  occupational  = "Occupational")
+SPACE_GROUP_LABELS <- c(
+  "Patient/Ward"         = "Patient rooms and wards",
+  "Critical Care"        = "Critical care",
+  "Operating/Procedure"  = "Operating and procedure rooms",
+  "Emergency/Ambulatory" = "Emergency and ambulatory care",
+  "Public/Transition"    = "Public and circulation areas",
+  "Support Services"     = "Support services",
+  "Other"                = "Other")
 
-DESIGN_LABELS <- c(
-  cross_sectional            = "Cross-sectional",
-  cohort_longitudinal        = "Cohort / longitudinal",
-  intervention_nonrandomised = "Non-randomised intervention",
-  rct                        = "RCT",
-  experimental               = "Experimental")
+OUTCOME_LABELS <- c(
+  overall = "All outcomes", sleep = "Sleep", psychological = "Psychological",
+  clinical = "Clinical", physiological = "Physiological",
+  behavioural = "Behavioural", occupational = "Occupational")
 
 ITYPE_LABELS <- c(
-  acoustic_treatment       = "Acoustic treatment",
-  behavioral_protocol      = "Behavioural protocol",
-  alarm_management         = "Alarm management",
-  intervention_unspecified = "Type not reported (phased)",
-  unspecified              = "Type not reported (other)")
+  multicomponent_bundle = "Combined programmes",
+  acoustic_treatment    = "Built environment",
+  behavioural_protocol  = "Behaviour alone",
+  device_ppe            = "Personal devices",
+  unspecified           = "Not specified")
+
+DESIGN_LABELS <- c(
+  randomised = "Randomised trials", "non-randomised" = "Non-randomised reports")
 
 SOURCE_LABELS <- c(
-  impact_event = "Impact events", human = "Human", equipment = "Equipment",
-  activity = "Care activity", alarm = "Alarms", hvac = "HVAC", other = "Other")
-
-SCENARIO_LABELS <- c(
-  "operating_room | operating_room" = "Operating rooms",
-  "critical_care | patient_room"    = "Critical-care patient rooms",
-  "other_department | patient_room" = "Other-dept patient rooms",
-  "critical_care | icu"             = "Critical-care ICU",
-  "ward_general | patient_room"     = "General-ward patient rooms",
-  "critical_care | nicu"            = "Critical-care NICU")
+  impact_event = "Impact events", human = "Human vocal sounds", equipment = "Equipment",
+  activity = "Activities", alarm = "Alarms",
+  hvac = "Ventilation and air conditioning",
+  event_evidence = "Unattributed sound events", other = "Other",
+  unknown = "Not specified")
 
 # ---- Reusable theme -------------------------------------------------------------
 theme_pub <- function(base_size = 9, axis_title_size = 10) {
@@ -136,4 +133,3 @@ save_fig <- function(plot, file, width_mode = "double_column",
 fmt_p <- function(p) ifelse(p < 0.001, "italic(p) < 0.001",
                             paste0("italic(p) == ", formatC(p, digits = 3, format = "f")))
 
-message("style.R loaded; FIG_DIR = ", FIG_DIR)
