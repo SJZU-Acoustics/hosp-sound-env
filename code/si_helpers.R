@@ -133,7 +133,7 @@ SI_LAYOUT <- list(
                  mc("Above 70 dB,", "$n$ (\\%)"))),
   si_sources_by_decade = list(
     spec = "@{}lrrrrrrrrrr@{}",
-    header = hdr("Decade", "All", "Equipment", "Alarms", mc("Care", "activities"),
+    header = hdr("Decade", "All", "Equipment", "Alarms", "Activities",
                  mc("Human", "vocal", "sounds"), mc("Impact", "events"),
                  mc("Unattributed", "sound", "events"), "Other",
                  mc("Ventilation", "and air", "conditioning"), mc("Not", "specified")))
