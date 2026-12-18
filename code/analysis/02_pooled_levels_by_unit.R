@@ -42,9 +42,7 @@ pool_by <- function(su, min_k = 3) {
     group_by(unit) %>%
     group_modify(~ {
       if (nrow(.x) < min_k) return(tibble())
-      bind_cols(dl_pool(.x$laeq_study, .x$vi_study),
-                rma_mu = tryCatch(as.numeric(rma(yi = .x$laeq_study, vi = .x$vi_study,
-                                  method = "DL")$b), error = function(e) NA_real_))
+      unit_pool(.x$laeq_study, .x$vi_study)
     }) %>% ungroup() %>% arrange(desc(k))
 }
 

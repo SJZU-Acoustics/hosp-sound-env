@@ -57,7 +57,7 @@ The log of each script is written to `intermediate/logs/`.
 
 ## Notes
 
-- Random-effects pooling uses the DerSimonian–Laird estimator; multilevel and robust-variance models use `metafor` and `clubSandwich`, and the mixed models use `lme4` and `lmerTest`.
+- Two-stage unit-level random-effects pooling uses restricted maximum likelihood, and intervention level changes use the DerSimonian–Laird estimator (with restricted maximum likelihood and Paule–Mandel sensitivity checks); multilevel and robust-variance models use `metafor` and `clubSandwich`, and the mixed models use `lme4` and `lmerTest`.
 - Each script runs in its own R session. Point jitter in the figures is seeded, so repeated runs give identical files.
 - To choose the Python interpreter for the map panel, set the environment variable `PYTHON` (default `python3`).
 - `intermediate/` (workbook sheets as CSV, analysis results and logs) and `output/` are produced at run time and are safe to delete.

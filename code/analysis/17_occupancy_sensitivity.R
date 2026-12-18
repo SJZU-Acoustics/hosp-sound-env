@@ -17,7 +17,7 @@ base <- sn %>% mutate(laeq=suppressWarnings(as.numeric(laeq_db_mid)),
          is_unocc = str_detect(occ,"unocc|empty|vacant|not occ|without|simulat"),
          is_occ   = str_detect(occ,"occup") & !is_unocc)
 
-# report-level inverse-variance mean, then DerSimonian-Laird pool, for one unit
+# report-level inverse-variance mean, then REML pool, for one unit
 pool_unit <- function(df, u, min_k=3){
   d <- df %>% filter(unit==u)
   su <- d %>% group_by(study_id) %>%
@@ -25,7 +25,7 @@ pool_unit <- function(df, u, min_k=3){
               vi_study=if(any(!is.na(row_vi))) 1/sum(1/row_vi[!is.na(row_vi)]) else NA_real_, .groups="drop")
   iv <- su %>% filter(is.finite(vi_study),vi_study>0)
   if(nrow(iv)<min_k) return(tibble(pooled=NA,ci_low=NA,ci_high=NA,k=nrow(iv)))
-  p <- dl_pool(iv$laeq_study, iv$vi_study)
+  p <- unit_pool(iv$laeq_study, iv$vi_study)
   tibble(pooled=round(p$pooled,4), ci_low=round(p$ci_low,4), ci_high=round(p$ci_high,4), k=p$k)
 }
 

@@ -33,9 +33,9 @@ p_units <- ggplot(lg, aes(y = unit_lab)) +
 wn <- eo("10A_reference_observations") %>%
   filter(who_setting == "ward_room", period == "night", metric == "LAeq",
          comparison == "room and protocol matched")
-stopifnot(nrow(wn) == 57, n_distinct(wn$study_id) == 11, all(wn$level > 30),
-          sum(wn$level > 40) == 53, sum(wn$level > 45) == 36,
-          isTRUE(all.equal(median(wn$level), 47.2)))
+stopifnot(nrow(wn) == 55, n_distinct(wn$study_id) == 10, all(wn$level > 30),
+          sum(wn$level > 40) == 51, sum(wn$level > 45) == 34,
+          isTRUE(all.equal(median(wn$level), 47.1)))
 ord <- wn %>% group_by(study_id) %>%
   summarise(report_median = median(level), .groups = "drop") %>%
   arrange(report_median) %>% mutate(report = row_number())

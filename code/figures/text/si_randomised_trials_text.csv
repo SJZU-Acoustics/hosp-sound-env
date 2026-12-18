@@ -8,3 +8,4 @@ R216,6,"operating room, robot-assisted prostatectomy",32,Headset communication s
 R132,7,"intensive care unit, two nights per patient in random order",17,"Quiet night routine with lowered alarm volume, no conversation in patient rooms and fewer procedures; earplugs and eye masks offered",room,46.9 against 47.6 dB(A)
 R646,8,"surgical ward, after perianal abscess surgery",162,"Sound-absorbing and insulating room modification, alarm volume control, quiet-ward rules, music and earplugs",room,34.1 against 43.7 dB(A) at night
 R619,9,coronary intensive care unit,44,"Nursing care timed to the patient's circadian rhythm, with earplugs and eye masks",care programme,Measured at one position for the whole unit
+R577,10,paediatric operating room,64,"Lower light and sound stimulation during induction, fewer personnel, muted devices and soft music",room,56.08 against 58.53 dB

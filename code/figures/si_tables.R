@@ -133,7 +133,7 @@ who_rows <- function(setting, metric_, comparison_, periods, labels = PERIOD[per
 }
 ward_matched <- obs %>% filter(who_setting == "ward_room", metric == "LAeq", comparison == "room and protocol matched")
 treat_all    <- obs %>% filter(who_setting == "treatment_observation", metric == "LAeq")
-stopifnot(nrow(ward_matched) == 104, n_distinct(ward_matched$study_id) == 11, nrow(treat_all) == 1610)
+stopifnot(nrow(ward_matched) == 100, n_distinct(ward_matched$study_id) == 10, nrow(treat_all) == 1610)
 night57 <- ward_matched %>% filter(period == "night")
 NIGHT_REF <- c(n = nrow(night57), above40 = sum(night57$level > 40), above45 = sum(night57$level > 45))
 pair_sum <- tibble(n = nrow(pair), reports = n_distinct(pair$study_id), above = sum(pair$night > 30),
@@ -305,7 +305,7 @@ stopifnot(all(act$metric %in% names(ACT)))
 emit(c(head_row("Personal $L_{\\mathrm{Aeq}}$ by department", 5),
        row(paste0("\\quad ", DEPT[pd$department_group]), big(pd$n), big(pd$n_studies), num(pd$laeq_median, 1),
            ifelse(pd$n > 1, sprintf("%s to %s", num(pd$laeq_q1, 1), num(pd$laeq_q3, 1)), "--")),
-       "\\addlinespace", head_row("Observations at or above occupational action values", 5),
+       "\\addlinespace", head_row("Observations at or above 80 or 85 dB(A)", 5),
        row(paste0("\\quad ", ACT[act$metric]),
            sprintf("%s of %s (%s\\%%)", big(act$n_exceed), big(act$n_total), pct(act$n_exceed, act$n_total)),
            big(act$n_studies), "", "")),
@@ -528,7 +528,7 @@ IO_JOURNAL <- c(journal = unique(conc_o$largest_journal), reports = unique(conc_
 ioe <- eo("26_intervention_outcome_effects")
 tr  <- ioe %>% filter(design == "randomised", population_norm == "patient", is.finite(r_equiv))
 trt <- read_csv(file.path(CODE_DIR, "si_randomised_trials_text.csv"), show_col_types = FALSE)
-stopifnot(n_distinct(tr$study_id) == 9, setequal(unique(tr$study_id), trt$study_id),
+stopifnot(n_distinct(tr$study_id) == 10, setequal(unique(tr$study_id), trt$study_id),
           nrow(tr) == rct$rows[rct$stratum == "overall"])
 dirs <- tr %>% mutate(oc = factor(OUTCOME_LABELS[oc], levels = OUTCOME_LABELS[c("sleep", "psychological", "clinical", "physiological", "behavioural")])) %>%
   group_by(study_id, oc) %>%

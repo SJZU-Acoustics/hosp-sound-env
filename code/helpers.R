@@ -58,10 +58,11 @@ contrast_flag <- function(df) df$laeq_contrast_flag
 signed_r_equiv <- function(p, op, n, sgn, no_difference, corr = rep(NA_real_, length(p))) {
   df <- pmax(n - 2, 1); tt <- qt(1 - pmax(p, 1e-4) / 2, df); rp <- sqrt(tt^2 / (tt^2 + df))
   bound <- op %in% c(">", "≥")
+  below_cutoff <- p < 0.05 | (p == 0.05 & op %in% c("<", "\u2264"))
   status <- dplyr::case_when(
     is.finite(corr) & sgn != 0                          ~ "reported_r",
     is.finite(p) & !bound & sgn != 0                    ~ "signed_from_p",
-    is.finite(p) & !bound & sgn == 0 & p < 0.05         ~ "significant_direction_not_coded",
+    is.finite(p) & !bound & sgn == 0 & below_cutoff     ~ "significant_direction_not_coded",
     is.finite(p) & !bound                               ~ "null",
     bound                                               ~ "null",
     no_difference                                       ~ "null",
@@ -97,4 +98,15 @@ intervention_families <- function() {
   readr::read_csv(file.path(DATA_CLEAN, "study_master.csv"), show_col_types = FALSE) %>%
     dplyr::filter(!is.na(intervention_family), intervention_family != "") %>%
     dplyr::transmute(study_id, family = intervention_family)
+}
+
+# REML across independent report means. The prediction interval retains the
+# stated t(k - 1) convention for a further report.
+unit_pool <- function(y, v) {
+  fit <- metafor::rma.uni(yi = y, vi = v, method = "REML", control = list(maxiter = 1000))
+  mu <- as.numeric(fit$b)
+  spread <- qt(0.975, fit$k - 1) * sqrt(fit$tau2 + fit$se^2)
+  tibble(k = fit$k, pooled = mu, ci_low = fit$ci.lb, ci_high = fit$ci.ub,
+         pi_low = mu - spread, pi_high = mu + spread, tau2 = fit$tau2,
+         i2 = fit$I2, Q = fit$QE, p_Q = fit$QEp, rma_mu = mu)
 }
