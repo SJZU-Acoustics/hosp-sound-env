@@ -1,4 +1,4 @@
-R code for reproducing the statistical analyses, figures and tables for the manuscript "A global synthesis of hospital sound levels, patient and staff outcomes, and noise-reducing interventions".
+R code for reproducing the statistical analyses, figures and tables for the manuscript "Hospital sound levels exceed WHO reference values worldwide while interventions yield modest reductions".
 
 ## Requirements
 
