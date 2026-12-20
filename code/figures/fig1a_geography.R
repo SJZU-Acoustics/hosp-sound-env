@@ -113,9 +113,6 @@ build_panel <- function() {
               colour = "#84929A", linewidth = 0.1) +
     geom_text(data = keys, aes(x = x + 2.6, label = label), y = height_pt - legend_y,
               size = size_pt(8.4), family = "Helvetica", hjust = 0) +
-    annotate("text", x = width_pt / 2, y = 8, hjust = .5,
-             label = "Base map: Ministry of Natural Resources of China, GS(2020)4403.",
-             size = size_pt(8), family = "Helvetica", colour = "#44525B") +
     coord_cartesian(xlim = c(0, width_pt), ylim = c(0, height_pt), expand = FALSE) +
     theme_void() + theme(plot.margin = margin(0, 0, 0, 0),
                          plot.background = element_rect(fill = "white", colour = NA))

@@ -1,8 +1,8 @@
 # =============================================================================
 # Fig 1 -- Coverage of the 686 reports.
 # (a) reports per country: the map panel output/figures/fig1a_geography.png,
-#     placed unchanged (it carries its own panel tag, legend and base-map
-#     credit; built by fig1a_geography.R when the base map is in data/basemap/);
+#     placed unchanged (it carries its own panel tag and legend, with the
+#     base-map credit in the caption; built by fig1a_geography.R when the base map is in data/basemap/);
 # (b) reports per publication decade; (c) reports by World Bank income group;
 # (d) outcome records by studied population.
 # Panels b-d are drawn at 178 mm and appended below the map at the same pixel
